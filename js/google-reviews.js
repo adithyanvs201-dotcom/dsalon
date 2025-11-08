@@ -5,10 +5,13 @@ const GOOGLE_CONFIG = {
     placeId: 'ChIJR7eChCrjBzsRGWHld8ppwOk', // Your Google Place ID
     
     // Get your API Key from: https://console.cloud.google.com/google/maps-apis
-    apiKey: 'AIzaSyByzo_CkDhT4QSbVZ4AuAfjmFK_TnOE24o', // Your Google Maps API key
+    apiKey: 'AIzaSyCKX9zla0sONICgJiQZ0EWSl-Ta3cDNTGU', // Your Google Maps API key
     
     // Number of reviews to display
-    maxReviews: 4
+    maxReviews: 6,
+    
+    // Google Review URL for "Show All" button
+    googleReviewUrl: 'https://www.google.com/search?q=d+salon+perumbavoor+&sca_esv=0b7c28f53f4526bc&sxsrf=AE3TifODMwmSrU-WTRXs5J_uPDKsTcjqwg%3A1762629113822&ei=-ZUPacz_Md_G4-EPlK2ZgAc&ved=0ahUKEwiM4MyRoeOQAxVf4zgGHZRWBnAQ4dUDCBE&uact=5&oq=d+salon+perumbavoor+&gs_lp=Egxnd3Mtd2l6LXNlcnAiFGQgc2Fsb24gcGVydW1iYXZvb3IgMgoQIxiABBgnGIoFMgQQIxgnMgUQABiABDIGEAAYFhgeMgIQJjIIEAAYgAQYogQyCBAAGIAEGKIESPMXUKQJWPQScAF4AZABAJgBkwGgAcIHqgEDMC43uAEDyAEA-AEBmAIIoALdB8ICChAAGLADGNYEGEfCAgsQABiABBiGAxiKBZgDAIgGAZAGCJIHAzEuN6AHsDKyBwMwLje4B9kHwgcFMC43LjHIBxQ&sclient=gws-wiz-serp#lrd=0x3b07e32a8482b747:0xe9c069ca77e56119,1,,,,'
 };
 
 // Fallback reviews (will be shown if Google API fails or not configured)
@@ -36,6 +39,18 @@ const FALLBACK_REVIEWS = [
         rating: 5,
         relative_time_description: '1 week ago',
         text: 'Professional service with attention to detail. The fade was perfect and the beard trim was exactly what I asked for. Great value for money!'
+    },
+    {
+        author_name: 'James Anderson',
+        rating: 5,
+        relative_time_description: '2 months ago',
+        text: 'Amazing experience! The barber took time to understand what I wanted and delivered perfectly. Clean environment and great service.'
+    },
+    {
+        author_name: 'Chris Martinez',
+        rating: 5,
+        relative_time_description: '3 weeks ago',
+        text: 'Great place for both adults and kids. My son was nervous but the staff made him feel at ease. Excellent haircuts all around!'
     }
 ];
 
@@ -92,6 +107,17 @@ function renderReviews(reviews, averageRating, totalRatings) {
         `;
         reviewsGrid.appendChild(reviewCard);
     });
+    
+    // Add "Show All Reviews" button after reviews
+    const showAllButton = document.createElement('div');
+    showAllButton.className = 'show-all-reviews';
+    showAllButton.style.cssText = 'grid-column: 1 / -1; text-align: center; margin-top: 2rem;';
+    showAllButton.innerHTML = `
+        <a href="${GOOGLE_CONFIG.googleReviewUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display: inline-block;">
+            View All Reviews on Google
+        </a>
+    `;
+    reviewsGrid.appendChild(showAllButton);
 }
 
 // Function to fetch Google Reviews using Places API

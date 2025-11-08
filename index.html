@@ -179,29 +179,30 @@
                         <p>Mon - Sat: 9:00 AM - 7:00 PM<br>Sunday: 10:00 AM - 5:00 PM</p>
                     </div>
                 </div>
-                <form class="contact-form">
+                <form class="contact-form" id="appointmentForm">
                     <div class="form-group">
-                        <input type="text" placeholder="Your Name" required>
+                        <input type="text" name="name" id="name" placeholder="Your Name" required>
                     </div>
                     <div class="form-group">
-                        <input type="tel" placeholder="Phone Number" required>
+                        <input type="tel" name="phone" id="phone" placeholder="Phone Number" required>
                     </div>
                     <div class="form-group">
-                        <input type="email" placeholder="Email Address" required>
+                        <input type="email" name="email" id="email" placeholder="Email Address" required>
                     </div>
                     <div class="form-group">
-                        <select required>
+                        <select name="service" id="service" required>
                             <option value="">Select Service</option>
-                            <option value="gents">Gents Haircut</option>
-                            <option value="kids">Kids Haircut</option>
-                            <option value="beard">Beard Trim</option>
-                            <option value="other">Other Service</option>
+                            <option value="Gents Haircut">Gents Haircut</option>
+                            <option value="Kids Haircut">Kids Haircut</option>
+                            <option value="Beard Trim">Beard Trim</option>
+                            <option value="Other Service">Other Service</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <textarea placeholder="Message (Optional)" rows="4"></textarea>
+                        <textarea name="message" id="message" placeholder="Message (Optional)" rows="4"></textarea>
                     </div>
-                    <button type="submit" class="btn btn-primary">Book Appointment</button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Book Appointment</button>
+                    <div id="formMessage" style="margin-top: 1rem; display: none;"></div>
                 </form>
             </div>
         </div>

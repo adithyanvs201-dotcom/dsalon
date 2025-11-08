@@ -16,7 +16,7 @@ header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
 // Configuration
-$API_KEY = 'AIzaSyByzo_CkDhT4QSbVZ4AuAfjmFK_TnOE24o'; // Your Google Maps API key
+$API_KEY = 'AIzaSyCKX9zla0sONICgJiQZ0EWSl-Ta3cDNTGU'; // Your Google Maps API key
 $PLACE_ID = 'ChIJR7eChCrjBzsRGWHld8ppwOk'; // Your Google Place ID
 
 // Get place ID from query parameter if provided

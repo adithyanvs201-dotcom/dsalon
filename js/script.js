@@ -51,27 +51,120 @@ window.addEventListener('scroll', () => {
     lastScroll = currentScroll;
 });
 
-// Form Submission
+// Form Submission with Email
 const contactForm = document.querySelector('.contact-form');
+const submitBtn = document.getElementById('submitBtn');
+const formMessage = document.getElementById('formMessage');
+
 if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         
         // Get form data
         const formData = new FormData(contactForm);
-        const name = contactForm.querySelector('input[type="text"]').value;
-        const phone = contactForm.querySelector('input[type="tel"]').value;
-        const email = contactForm.querySelector('input[type="email"]').value;
-        const service = contactForm.querySelector('select').value;
+        const name = contactForm.querySelector('#name').value;
+        const phone = contactForm.querySelector('#phone').value;
+        const email = contactForm.querySelector('#email').value;
+        const service = contactForm.querySelector('#service').value;
+        const message = contactForm.querySelector('#message').value;
         
-        // Simple validation
-        if (name && phone && email && service) {
-            alert(`Thank you, ${name}! We have received your appointment request for ${service}. We will contact you soon at ${phone} or ${email}.`);
-            contactForm.reset();
-        } else {
-            alert('Please fill in all required fields.');
+        // Validation
+        if (!name || !phone || !email || !service) {
+            showMessage('Please fill in all required fields.', 'error');
+            return;
+        }
+        
+        // Disable submit button and show loading
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Booking...';
+        formMessage.style.display = 'none';
+        
+        try {
+            // Send form data to PHP script
+            const response = await fetch('api/send-appointment.php', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            
+            const result = await response.json();
+            
+            console.log('Server response:', result); // Debug log
+            
+            if (result.success) {
+                showMessage(result.message, 'success');
+                contactForm.reset();
+                
+                // Log if email wasn't sent but appointment was saved
+                if (result.email_sent === false) {
+                    console.warn('Email not sent, but appointment was logged');
+                }
+                
+                // Auto-open WhatsApp link if available
+                if (result.whatsapp_link) {
+                    if (result.whatsapp_sent) {
+                        // Message was sent automatically via API
+                        console.log('WhatsApp message sent automatically');
+                    } else {
+                        // Auto-open WhatsApp with pre-filled message
+                        window.open(result.whatsapp_link, '_blank');
+                    }
+                    // Also show button as backup
+                    showWhatsAppButton(result.whatsapp_link);
+                }
+            } else {
+                showMessage(result.error || 'Something went wrong. Please try again.', 'error');
+            }
+        } catch (error) {
+            console.error('Error submitting form:', error);
+            showMessage('Failed to send appointment request. Please try again or contact us directly at the phone number above.', 'error');
+        } finally {
+            // Re-enable submit button
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Book Appointment';
         }
     });
+}
+
+// Function to show form messages
+function showMessage(message, type) {
+    formMessage.textContent = message;
+    formMessage.style.display = 'block';
+    formMessage.className = type; // Add success or error class
+    
+    // Scroll to message
+    formMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    
+    // Auto-hide success message after 5 seconds
+    if (type === 'success') {
+        setTimeout(() => {
+            formMessage.style.display = 'none';
+        }, 5000);
+    }
+}
+
+// Function to show WhatsApp button
+function showWhatsAppButton(whatsappLink) {
+    // Remove existing WhatsApp button if any
+    const existingBtn = document.getElementById('whatsappBtn');
+    if (existingBtn) {
+        existingBtn.remove();
+    }
+    
+    // Create WhatsApp button
+    const whatsappBtn = document.createElement('a');
+    whatsappBtn.id = 'whatsappBtn';
+    whatsappBtn.href = whatsappLink;
+    whatsappBtn.target = '_blank';
+    whatsappBtn.className = 'btn btn-primary';
+    whatsappBtn.style.cssText = 'margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; background: #25D366; color: white;';
+    whatsappBtn.innerHTML = '📱 Open WhatsApp Notification';
+    
+    // Insert after form message
+    formMessage.parentNode.insertBefore(whatsappBtn, formMessage.nextSibling);
 }
 
 // Intersection Observer for Animation on Scroll
